@@ -1033,5 +1033,21 @@
 	"Whitepaper_and_the_network_live_on_Ethereum": "Whitepaper и запуск сети на Ethereum",
 	"Parachain_on_Kusama__smart_home_integration": "Парачейн на Kusama, интеграция с умным домом",
 	"Production_on_Polkadot__certified_sensors_on_sale": "Продакшн на Polkadot, сертифицированные датчики в продаже",
-	"Full_timeline": "Вся хронология"
+	"Full_timeline": "Вся хронология",
+	"Could_not_read_the_pools_right_now__Try_again_in_a_minute_": "Не удалось прочитать пулы. Попробуйте через минуту.",
+	"XRT_market__live": "Рынок XRT в реальном времени",
+	"Read_from_the_XRT_pools_on_Uniswap_in_Ethereum_each_time_you_open_the_page__and_refreshed_every_minute__The_numbers_are_computed_in_your_browser_": "Данные берутся из пулов XRT на Uniswap в Ethereum, когда вы открываете страницу, и обновляются раз в минуту. Всё считается прямо в вашем браузере.",
+	"XRT_price": "Цена XRT",
+	"Liquidity_in_the_pools": "Ликвидность в пулах",
+	"XRT_in_the_pools": "XRT в пулах",
+	"ETH_and_stablecoins_in_the_pools": "ETH и стейблкоины в пулах",
+	"Depth__2___to_buy___to_sell": "Глубина ±2%: покупка / продажа",
+	"Trading_volume__24_hours": "Объём торгов за 24 часа",
+	"What_it_takes_to_move_the_price_up": "Сколько стоит поднять цену",
+	"Change": "Рост",
+	"Price": "Цена",
+	"You_pay": "Заплатить",
+	"You_get": "Получите",
+	"One_purchase_that_moves_every_pool_to_the_same_price__Pool_fees_are_included__network_fees_are_not__XRT_pools_on_Polkadot_are_not_counted_yet_": "Одна покупка, которая доводит все пулы до одной цены. Комиссия пулов учтена, комиссия сети — нет. Пулы XRT в Polkadot пока не учтены.",
+	"All_XRT_pools": "Все пулы XRT"
 }

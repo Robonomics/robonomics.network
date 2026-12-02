@@ -1033,5 +1033,21 @@
 	"Whitepaper_and_the_network_live_on_Ethereum": "Whitepaper and the network live on Ethereum",
 	"Parachain_on_Kusama__smart_home_integration": "Parachain on Kusama, smart home integration",
 	"Production_on_Polkadot__certified_sensors_on_sale": "Production on Polkadot, certified sensors on sale",
-	"Full_timeline": "Full timeline"
+	"Full_timeline": "Full timeline",
+	"Could_not_read_the_pools_right_now__Try_again_in_a_minute_": "Could not read the pools right now. Try again in a minute.",
+	"XRT_market__live": "XRT market, live",
+	"Read_from_the_XRT_pools_on_Uniswap_in_Ethereum_each_time_you_open_the_page__and_refreshed_every_minute__The_numbers_are_computed_in_your_browser_": "Read from the XRT pools on Uniswap in Ethereum each time you open the page, and refreshed every minute. The numbers are computed in your browser.",
+	"XRT_price": "XRT price",
+	"Liquidity_in_the_pools": "Liquidity in the pools",
+	"XRT_in_the_pools": "XRT in the pools",
+	"ETH_and_stablecoins_in_the_pools": "ETH and stablecoins in the pools",
+	"Depth__2___to_buy___to_sell": "Depth ±2%: to buy / to sell",
+	"Trading_volume__24_hours": "Trading volume, 24 hours",
+	"What_it_takes_to_move_the_price_up": "What it takes to move the price up",
+	"Change": "Change",
+	"Price": "Price",
+	"You_pay": "You pay",
+	"You_get": "You get",
+	"One_purchase_that_moves_every_pool_to_the_same_price__Pool_fees_are_included__network_fees_are_not__XRT_pools_on_Polkadot_are_not_counted_yet_": "One purchase that moves every pool to the same price. Pool fees are included, network fees are not. XRT pools on Polkadot are not counted yet.",
+	"All_XRT_pools": "All XRT pools"
 }

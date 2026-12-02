@@ -1,0 +1,173 @@
+---
+const targets = [10, 50, 100];
+const uniswapPools = 'https://www.geckoterminal.com/eth/tokens/0x1f752250f518e419f2f03804e25728c5c6dff73f';
+---
+
+<section class="layout layout__mid section-half xm" data-error={await $tr('Could not read the pools right now. Try again in a minute.')}>
+  <h2>{$tr('XRT market, live')}</h2>
+  <p>{$tr('Read from the XRT pools on Uniswap in Ethereum each time you open the page, and refreshed every minute. The numbers are computed in your browser.')}</p>
+
+  <dl class="xm-facts">
+    <div><dt data-xm="price">…</dt><dd>{$tr('XRT price')}</dd></div>
+    <div><dt data-xm="liquidity">…</dt><dd>{$tr('Liquidity in the pools')}</dd></div>
+    <div><dt data-xm="xrt">…</dt><dd>{$tr('XRT in the pools')}</dd></div>
+    <div><dt data-xm="quote">…</dt><dd>{$tr('ETH and stablecoins in the pools')}</dd></div>
+    <div><dt data-xm="depth">…</dt><dd>{$tr('Depth ±2%: to buy / to sell')}</dd></div>
+    <div><dt data-xm="volume">…</dt><dd>{$tr('Trading volume, 24 hours')}</dd></div>
+  </dl>
+
+  <h3 class="xm-h3">{$tr('What it takes to move the price up')}</h3>
+  <div class="xm-table-wrap">
+    <table class="xm-table">
+      <thead>
+        <tr><th>{$tr('Change')}</th><th>{$tr('Price')}</th><th>{$tr('You pay')}</th><th>{$tr('You get')}</th></tr>
+      </thead>
+      <tbody>
+        {targets.map((t) => (
+          <tr data-row={t}>
+            <td>+{t}%</td><td data-c="price">…</td><td data-c="usd">…</td><td data-c="xrt">…</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="xm-note">
+    {$tr('One purchase that moves every pool to the same price. Pool fees are included, network fees are not. XRT pools on Polkadot are not counted yet.')}
+  </p>
+  <p class="xm-meta">
+    <span data-xm="status"></span>
+    <a href={uniswapPools} target="_blank" rel="noopener noreferrer">{$tr('All XRT pools')}</a>
+  </p>
+</section>
+
+<script>
+  import { loadMarket, loadVolume24h } from './xrtMarket';
+
+  const root = document.querySelector<HTMLElement>('.xm');
+  if (root) {
+    const lang = document.documentElement.lang || 'en';
+    const usd = (v: number, digits = 0) =>
+      new Intl.NumberFormat(lang, { style: 'currency', currency: 'USD', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(v);
+    const num = (v: number) => new Intl.NumberFormat(lang, { maximumFractionDigits: 0 }).format(v);
+    const set = (key: string, text: string) => {
+      const el = root.querySelector(`[data-xm="${key}"]`);
+      if (el) el.textContent = text;
+    };
+    const time = new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' });
+
+    async function refresh() {
+      try {
+        const m = await loadMarket([10, 50, 100]);
+        set('price', usd(m.price, 4));
+        set('liquidity', usd(m.liquidityUsd));
+        set('xrt', num(m.xrtInPools));
+        set('quote', usd(m.quoteInPools));
+        set('depth', `${usd(m.depthUp2)} / ${usd(m.depthDown2)}`);
+        for (const r of m.rows) {
+          const row = root.querySelector(`[data-row="${r.pct}"]`);
+          if (!row) continue;
+          const cells: [string, string][] = [['price', usd(r.price, 4)], ['usd', usd(r.usd)], ['xrt', `${num(r.xrt)} XRT`]];
+          for (const [c, text] of cells) {
+            const td = row.querySelector(`[data-c="${c}"]`);
+            if (td) td.textContent = text;
+          }
+        }
+        set('status', `Ethereum #${m.block} · ${time.format(m.time)}`);
+      } catch (e) {
+        set('status', root.dataset.error || '');
+      }
+      loadVolume24h().then((v) => set('volume', usd(v)), () => set('volume', '—'));
+    }
+
+    refresh();
+    setInterval(() => {
+      if (document.visibilityState === 'visible') refresh();
+    }, 60_000);
+  }
+</script>
+
+<style>
+  .xm-facts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    margin: 1.5rem 0;
+    background: var(--color-gray-light);
+    border-top: 1px solid var(--color-dark);
+    border-bottom: 1px solid var(--color-dark);
+  }
+  .xm-facts div {
+    padding: 1rem;
+    background: var(--color-light);
+  }
+  .xm-facts dt {
+    font-family: 'Orbitron', var(--font-family, sans-serif);
+    font-weight: 700;
+    font-size: 1.4rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .xm-facts dd {
+    margin: 0.25rem 0 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  .xm-h3 {
+    font-weight: 600;
+    font-size: 1.25rem;
+    text-transform: none;
+    margin: 2rem 0 0;
+  }
+  .xm-table-wrap {
+    overflow-x: auto;
+    margin: 1rem 0;
+  }
+  .xm-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--color-light);
+    font-variant-numeric: tabular-nums;
+  }
+  .xm-table th,
+  .xm-table td {
+    text-align: left;
+    padding: 0.75rem 1rem;
+    border: 0;
+    border-bottom: 1px solid var(--color-gray-light);
+  }
+  .xm-table th {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-gray);
+    border-bottom: 1px solid var(--color-dark);
+  }
+  .xm-note,
+  .xm-meta {
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-top: 0.75rem;
+  }
+  .xm-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    color: var(--color-gray);
+  }
+  @media (max-width: 760px) {
+    .xm-facts {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .xm-facts dt {
+      font-size: 1.1rem;
+    }
+    .xm-table th,
+    .xm-table td {
+      padding: 0.6rem 0.4rem;
+      white-space: nowrap;
+    }
+    .xm-table th {
+      letter-spacing: 0.02em;
+    }
+  }
+</style>

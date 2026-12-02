@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import XrtMarket from "../components/tokenomics/XrtMarket.astro";
 
 const tokenomicsIntroText = `
   <p>${await $tr('XRT is the token of the Robonomics cloud on Polkadot. Devices pay for their cloud subscription in XRT, and XRT holders govern the network and keep it running.')}</p>
@@ -166,6 +167,8 @@ const coingeckoUrl = 'https://www.coingecko.com/en/coins/robonomics-network';
       <p class="tk-note">{$tr('There is no bridge between the new Ethereum XRT and the legacy Ethereum or Kusama XRT. Old tokens only move through the migration below.')}</p>
     </div>
   </section>
+
+  <XrtMarket />
 
   <section class="layout layout__mid section-half">
     <h2>{$tr('Total supply')}</h2>
