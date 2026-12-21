@@ -44,6 +44,7 @@ const onVerify = async (token, eKey) => {
     dataElements.forEach(item => {
       formData.append(item.dataset.gspName, item.dataset.gspData);
     });
+    formData.append('h-captcha-response', token);
 
     const response = await fetch(`https://script.google.com/macros/s/${props.gscriptID}/exec`, {
       method: 'POST',
