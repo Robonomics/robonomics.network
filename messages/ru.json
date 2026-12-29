@@ -1050,10 +1050,9 @@
 	"You_get": "Получите",
 	"One_purchase_that_moves_every_pool_to_the_same_price__Pool_fees_are_included__network_fees_are_not__XRT_pools_on_Polkadot_are_not_counted_yet_": "Одна покупка, которая доводит все пулы до одной цены. Комиссия пулов учтена, комиссия сети — нет. Пулы XRT в Polkadot пока не учтены.",
 	"All_XRT_pools": "Все пулы XRT",
-	"Read_from_the_Robonomics_parachain_on_Polkadot__block": "Прочитано из парачейна Robonomics в Polkadot, блок",
-	"Issued_now": "Выпущено сейчас",
-	"In_circulation": "В обращении",
-	"Locked_in_vesting": "Заблокировано в вестинге",
-	"R_D_stage_XRT_not_yet_claimed": "XRT стадии R&D, ещё не забранные",
-	"Migration_bonus_not_yet_paid": "Бонус миграции, ещё не выплаченный"
+	"Claimed": "Выдано",
+	"waiting": "ждёт",
+	"Not_yet_paid": "Ещё не выплачено",
+	"On_the_DAO_account": "На счёте DAO",
+	"live_from_the_network_at": "из сети в"
 }

@@ -14,15 +14,15 @@ const groups = [
     title: await $tr('Holders'),
     share: 62.7,
     items: [
-      { label: await $tr('XRT from the R&D stage (Ethereum and Kusama)'), amount: '2,700,000', share: 52.9, note: await $tr('Released to holders on migration'), color: '#2949d1' },
-      { label: await $tr('Migration bonus'), amount: '500,000', share: 9.8, note: await $tr('Paid as the +20% bonus on migration'), color: '#9aa8e8' },
+      { live: 'rd', label: await $tr('XRT from the R&D stage (Ethereum and Kusama)'), amount: '2,700,000', share: 52.9, note: await $tr('Released to holders on migration'), color: '#2949d1' },
+      { live: 'bonus', label: await $tr('Migration bonus'), amount: '500,000', share: 9.8, note: await $tr('Paid as the +20% bonus on migration'), color: '#9aa8e8' },
     ],
   },
   {
     title: await $tr('Vesting'),
     share: 29.4,
     items: [
-      { label: await $tr('Core team DAO'), amount: '1,000,000', share: 19.6, note: await $tr('180-day cliff, then linear over 3 years'), color: '#212121' },
+      { live: 'dao', label: await $tr('Core team DAO'), amount: '1,000,000', share: 19.6, note: await $tr('180-day cliff, then linear over 3 years'), color: '#212121' },
       { label: await $tr('Network operations and grants'), amount: '500,000', share: 9.8, note: await $tr('90-day cliff, then linear over 3 years'), color: '#a8adbe' },
     ],
   },
@@ -173,17 +173,6 @@ const coingeckoUrl = 'https://www.coingecko.com/en/coins/robonomics-network';
   <section class="layout layout__mid section-half">
     <h2>{$tr('Total supply')}</h2>
     <p>{$tr('The cap for the production stage. Most of it is XRT that holders already had during the R&D stage.')}</p>
-    <div class="tk-live" data-supply data-meta={await $tr('Read from the Robonomics parachain on Polkadot, block')} hidden>
-      <dl class="tk-live-facts">
-        <div><dt data-s="total"></dt><dd>{$tr('Issued now')}</dd></div>
-        <div><dt data-s="circulating"></dt><dd>{$tr('In circulation')}</dd></div>
-        <div><dt data-s="locked"></dt><dd>{$tr('Locked in vesting')}</dd></div>
-        <div><dt data-s="xr/ruins"></dt><dd>{$tr('R&D-stage XRT not yet claimed')}</dd></div>
-        <div><dt data-s="xr/mgrtn"></dt><dd>{$tr('Migration bonus not yet paid')}</dd></div>
-        <div><dt data-s="xr/snail"></dt><dd>{$tr('Core team DAO')}</dd></div>
-      </dl>
-      <p class="tk-live-meta" data-s="meta"></p>
-    </div>
 
     <div class="tk-supply">
       <figure class="tk-donut">
@@ -202,7 +191,10 @@ const coingeckoUrl = 'https://www.coingecko.com/en/coins/robonomics-network';
         </figcaption>
       </figure>
 
-      <div class="tk-legend">
+      <div class="tk-legend" data-supply
+        data-claimed={await $tr('Claimed')} data-waiting={await $tr('waiting')}
+        data-unpaid={await $tr('Not yet paid')} data-on-account={await $tr('On the DAO account')}
+        data-read-at={await $tr('live from the network at')}>
         {groups.map((g) => (
           <div class="tk-group">
             <div class="tk-group-head"><span>{g.title}</span><span>{g.share}%</span></div>
@@ -215,6 +207,7 @@ const coingeckoUrl = 'https://www.coingecko.com/en/coins/robonomics-network';
                     <span class="tk-row-num">{it.amount} · {it.share}%</span>
                   </div>
                   <div class="tk-row-note">{it.note}</div>
+                  {it.live && <div class="tk-row-live" data-live={it.live} hidden></div>}
                 </div>
               </div>
             ))}
@@ -295,24 +288,27 @@ const coingeckoUrl = 'https://www.coingecko.com/en/coins/robonomics-network';
 
   const supply = document.querySelector<HTMLElement>('[data-supply]');
   if (supply) {
-    const lang = document.documentElement.lang || 'en';
-    const num = new Intl.NumberFormat(lang, { maximumFractionDigits: 0 });
-    const time = new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' });
-    const set = (key: string, text: string) => {
-      const el = supply.querySelector(`[data-s="${key}"]`);
-      if (el) el.textContent = text;
+    // Same digit grouping as the fixed amounts on the page.
+    const num = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+    const time = new Intl.DateTimeFormat(document.documentElement.lang || 'en', { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' });
+    const t = supply.dataset;
+    const RD_TOTAL = 2_700_000;
+    const show = (key: string, text: string) => {
+      const el = supply.querySelector<HTMLElement>(`[data-live="${key}"]`);
+      if (!el) return;
+      el.textContent = text;
+      el.hidden = false;
     };
     async function refreshSupply() {
       try {
         const s = await loadSupply();
-        set('total', num.format(toXrt(s.total)));
-        set('circulating', num.format(toXrt(s.circulating)));
-        set('locked', num.format(toXrt(s.vesting.locked)));
-        for (const [name, amount] of Object.entries(s.modules)) set(name, num.format(toXrt(amount)));
-        set('meta', `${supply!.dataset.meta} ${num.format(s.block)}, ${time.format(s.readAt)}`);
-        supply!.hidden = false;
+        const at = `${t.readAt} ${time.format(s.readAt)}`;
+        const ruins = toXrt(s.modules['xr/ruins']);
+        show('rd', `${t.claimed} ${num.format(RD_TOTAL - ruins)} · ${t.waiting} ${num.format(ruins)} · ${at}`);
+        show('bonus', `${t.unpaid} ${num.format(toXrt(s.modules['xr/mgrtn']))} · ${at}`);
+        show('dao', `${t.onAccount} ${num.format(toXrt(s.modules['xr/snail']))} · ${at}`);
       } catch (e) {
-        /* node unreachable: the 5,100,000 cap stays, the live block keeps its last reading or stays hidden */
+        /* node unreachable: the rows keep their fixed allocation, live lines keep their last reading or stay hidden */
       }
     }
     refreshSupply();
@@ -519,28 +515,11 @@ const coingeckoUrl = 'https://www.coingecko.com/en/coins/robonomics-network';
     background: var(--color-gray);
     color: var(--color-dark);
   }
-  .tk-live {
-    margin-top: 1.5rem;
-  }
-  .tk-live-facts {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-    gap: 1rem 1.5rem;
-  }
-  .tk-live-facts dt {
-    font-size: 1.5rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-  .tk-live-facts dd {
-    margin: 0.25rem 0 0;
+  .tk-row-live {
+    margin-top: 0.25rem;
     font-size: 0.875rem;
-    color: var(--color-gray-dark);
-  }
-  .tk-live-meta {
-    margin-top: 0.75rem;
-    font-size: 0.875rem;
-    color: var(--color-gray);
+    font-weight: 500;
+    color: var(--color-blue);
   }
   .tk-note {
     font-size: 0.875rem;
