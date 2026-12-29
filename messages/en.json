@@ -1049,5 +1049,11 @@
 	"You_pay": "You pay",
 	"You_get": "You get",
 	"One_purchase_that_moves_every_pool_to_the_same_price__Pool_fees_are_included__network_fees_are_not__XRT_pools_on_Polkadot_are_not_counted_yet_": "One purchase that moves every pool to the same price. Pool fees are included, network fees are not. XRT pools on Polkadot are not counted yet.",
-	"All_XRT_pools": "All XRT pools"
+	"All_XRT_pools": "All XRT pools",
+	"Read_from_the_Robonomics_parachain_on_Polkadot__block": "Read from the Robonomics parachain on Polkadot, block",
+	"Issued_now": "Issued now",
+	"In_circulation": "In circulation",
+	"Locked_in_vesting": "Locked in vesting",
+	"R_D_stage_XRT_not_yet_claimed": "R&D-stage XRT not yet claimed",
+	"Migration_bonus_not_yet_paid": "Migration bonus not yet paid"
 }

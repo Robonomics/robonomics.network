@@ -898,5 +898,12 @@
 	"For_special_business_needs": "Für spezielle Geschäftsanforderungen",
 	"Robotics": "Robotik",
 	"Request_Robonomics_for_yor_business": "Fordern Sie Robonomics für Ihr Unternehmen an",
-	"We_invite_you_to_explore_our_ideas_and_latest_updates_on": "Wir laden Sie ein unsere Ideen und neuesten Updates zu erkunden auf"
+	"We_invite_you_to_explore_our_ideas_and_latest_updates_on": "Wir laden Sie ein unsere Ideen und neuesten Updates zu erkunden auf",
+	"Read_from_the_Robonomics_parachain_on_Polkadot__block": "Aus der Robonomics-Parachain auf Polkadot gelesen, Block",
+	"Issued_now": "Aktuell ausgegeben",
+	"In_circulation": "Im Umlauf",
+	"Locked_in_vesting": "Im Vesting gesperrt",
+	"R_D_stage_XRT_not_yet_claimed": "Noch nicht beanspruchte XRT aus der R&D-Phase",
+	"Migration_bonus_not_yet_paid": "Noch nicht ausgezahlter Migrationsbonus",
+	"Core_team_DAO": "DAO des Kernteams"
 }

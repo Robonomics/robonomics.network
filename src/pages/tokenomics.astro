@@ -173,6 +173,17 @@ const coingeckoUrl = 'https://www.coingecko.com/en/coins/robonomics-network';
   <section class="layout layout__mid section-half">
     <h2>{$tr('Total supply')}</h2>
     <p>{$tr('The cap for the production stage. Most of it is XRT that holders already had during the R&D stage.')}</p>
+    <div class="tk-live" data-supply data-meta={await $tr('Read from the Robonomics parachain on Polkadot, block')} hidden>
+      <dl class="tk-live-facts">
+        <div><dt data-s="total"></dt><dd>{$tr('Issued now')}</dd></div>
+        <div><dt data-s="circulating"></dt><dd>{$tr('In circulation')}</dd></div>
+        <div><dt data-s="locked"></dt><dd>{$tr('Locked in vesting')}</dd></div>
+        <div><dt data-s="xr/ruins"></dt><dd>{$tr('R&D-stage XRT not yet claimed')}</dd></div>
+        <div><dt data-s="xr/mgrtn"></dt><dd>{$tr('Migration bonus not yet paid')}</dd></div>
+        <div><dt data-s="xr/snail"></dt><dd>{$tr('Core team DAO')}</dd></div>
+      </dl>
+      <p class="tk-live-meta" data-s="meta"></p>
+    </div>
 
     <div class="tk-supply">
       <figure class="tk-donut">
@@ -280,6 +291,34 @@ const coingeckoUrl = 'https://www.coingecko.com/en/coins/robonomics-network';
 </Layout>
 
 <script>
+  import { loadSupply, toXrt } from '../components/tokenomics/xrtSupply';
+
+  const supply = document.querySelector<HTMLElement>('[data-supply]');
+  if (supply) {
+    const lang = document.documentElement.lang || 'en';
+    const num = new Intl.NumberFormat(lang, { maximumFractionDigits: 0 });
+    const time = new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' });
+    const set = (key: string, text: string) => {
+      const el = supply.querySelector(`[data-s="${key}"]`);
+      if (el) el.textContent = text;
+    };
+    async function refreshSupply() {
+      try {
+        const s = await loadSupply();
+        set('total', num.format(toXrt(s.total)));
+        set('circulating', num.format(toXrt(s.circulating)));
+        set('locked', num.format(toXrt(s.vesting.locked)));
+        for (const [name, amount] of Object.entries(s.modules)) set(name, num.format(toXrt(amount)));
+        set('meta', `${supply!.dataset.meta} ${num.format(s.block)}, ${time.format(s.readAt)}`);
+        supply!.hidden = false;
+      } catch (e) {
+        /* node unreachable: the 5,100,000 cap stays, the live block keeps its last reading or stays hidden */
+      }
+    }
+    refreshSupply();
+    setInterval(refreshSupply, 60_000);
+  }
+
   document.querySelectorAll<HTMLButtonElement>('.tk-copy').forEach((btn) => {
     btn.addEventListener('click', async () => {
       try {
@@ -479,6 +518,29 @@ const coingeckoUrl = 'https://www.coingecko.com/en/coins/robonomics-network';
     border: 1px solid var(--color-gray-dark);
     background: var(--color-gray);
     color: var(--color-dark);
+  }
+  .tk-live {
+    margin-top: 1.5rem;
+  }
+  .tk-live-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 1rem 1.5rem;
+  }
+  .tk-live-facts dt {
+    font-size: 1.5rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .tk-live-facts dd {
+    margin: 0.25rem 0 0;
+    font-size: 0.875rem;
+    color: var(--color-gray-dark);
+  }
+  .tk-live-meta {
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--color-gray);
   }
   .tk-note {
     font-size: 0.875rem;
