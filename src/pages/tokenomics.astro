@@ -194,14 +194,14 @@ const coingeckoUrl = 'https://www.coingecko.com/en/coins/robonomics-network';
       <div class="tk-legend" data-supply>
         {groups.map((g) => (
           <div class="tk-group">
-            <div class="tk-group-head"><span>{g.title}</span><span>{g.share}%</span></div>
+            <div class="tk-group-head"><span>{g.title}</span><span><span data-group-share>{g.share}</span>%</span></div>
             {g.items.map((it) => (
               <div class="tk-row">
                 <i class="tk-dot" style={`background:${it.color}`}></i>
                 <div class="tk-row-body">
                   <div class="tk-row-top">
                     <span class="tk-row-label">{it.label}</span>
-                    <span class="tk-row-num"><span data-live={it.live}>{it.amount}</span> · {it.share}%</span>
+                    <span class="tk-row-num"><span data-live={it.live}>{it.amount}</span> · <span data-share={it.share}>{it.share}</span>%</span>
                   </div>
                   <div class="tk-row-note">{it.note}</div>
                 </div>
@@ -288,6 +288,8 @@ const coingeckoUrl = 'https://www.coingecko.com/en/coins/robonomics-network';
     // Same digit grouping as the fixed amounts on the page.
     const num = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
     const time = new Intl.DateTimeFormat(document.documentElement.lang || 'en', { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' });
+    const pct = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const CAP = 5_100_000;
     const at = supply.querySelector<HTMLElement>('[data-live-at]');
     const live: Record<string, string> = { rd: 'xr/ruins', bonus: 'xr/mgrtn', dao: 'xr/snail' };
     async function refreshSupply() {
@@ -296,9 +298,22 @@ const coingeckoUrl = 'https://www.coingecko.com/en/coins/robonomics-network';
         for (const [row, account] of Object.entries(live)) {
           const el = supply!.querySelector<HTMLElement>(`[data-live="${row}"]`);
           if (!el) continue;
-          el.textContent = num.format(toXrt(s.modules[account]));
+          const amount = toXrt(s.modules[account]);
+          el.textContent = num.format(amount);
           el.classList.add('tk-live-num');
+          const share = el.closest('.tk-row')?.querySelector<HTMLElement>('[data-share]');
+          if (share) share.dataset.share = (Math.round((amount / CAP) * 1000) / 10).toString();
         }
+        // Group totals follow the rows; the ring keeps the allocated shares.
+        supply!.querySelectorAll<HTMLElement>('.tk-group').forEach((g) => {
+          let total = 0;
+          g.querySelectorAll<HTMLElement>('[data-share]').forEach((el) => {
+            el.textContent = pct.format(Number(el.dataset.share));
+            total += Number(el.dataset.share);
+          });
+          const head = g.querySelector<HTMLElement>('[data-group-share]');
+          if (head) head.textContent = pct.format(total);
+        });
         if (at) {
           at.textContent = `${at.dataset.liveAt} ${time.format(s.readAt)}`;
           at.hidden = false;
