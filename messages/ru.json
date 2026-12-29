@@ -1052,7 +1052,5 @@
 	"All_XRT_pools": "Все пулы XRT",
 	"Claimed": "Выдано",
 	"waiting": "ждёт",
-	"Not_yet_paid": "Ещё не выплачено",
-	"On_the_DAO_account": "На счёте DAO",
-	"live_from_the_network_at": "из сети в"
+	"R_D_stage__migration_bonus_and_Core_team_DAO__live_from_the_network_at": "Стадия R&D, бонус миграции и DAO основной команды: из сети в"
 }

@@ -191,10 +191,7 @@ const coingeckoUrl = 'https://www.coingecko.com/en/coins/robonomics-network';
         </figcaption>
       </figure>
 
-      <div class="tk-legend" data-supply
-        data-claimed={await $tr('Claimed')} data-waiting={await $tr('waiting')}
-        data-unpaid={await $tr('Not yet paid')} data-on-account={await $tr('On the DAO account')}
-        data-read-at={await $tr('live from the network at')}>
+      <div class="tk-legend" data-supply>
         {groups.map((g) => (
           <div class="tk-group">
             <div class="tk-group-head"><span>{g.title}</span><span>{g.share}%</span></div>
@@ -204,15 +201,15 @@ const coingeckoUrl = 'https://www.coingecko.com/en/coins/robonomics-network';
                 <div class="tk-row-body">
                   <div class="tk-row-top">
                     <span class="tk-row-label">{it.label}</span>
-                    <span class="tk-row-num">{it.amount} · {it.share}%</span>
+                    <span class="tk-row-num"><span data-live={it.live}>{it.amount}</span> · {it.share}%</span>
                   </div>
                   <div class="tk-row-note">{it.note}</div>
-                  {it.live && <div class="tk-row-live" data-live={it.live} hidden></div>}
                 </div>
               </div>
             ))}
           </div>
         ))}
+        <p class="tk-live-at" data-live-at={await $tr('R&D stage, migration bonus and Core team DAO: live from the network at')} hidden></p>
       </div>
     </div>
     <p class="tk-note">{$tr('Production XRT that is not claimed within 12 months of the migration opening is burned. The Kusama treasury has already been burned, and the developer DAO balances were not migrated.')}</p>
@@ -291,24 +288,23 @@ const coingeckoUrl = 'https://www.coingecko.com/en/coins/robonomics-network';
     // Same digit grouping as the fixed amounts on the page.
     const num = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
     const time = new Intl.DateTimeFormat(document.documentElement.lang || 'en', { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' });
-    const t = supply.dataset;
-    const RD_TOTAL = 2_700_000;
-    const show = (key: string, text: string) => {
-      const el = supply.querySelector<HTMLElement>(`[data-live="${key}"]`);
-      if (!el) return;
-      el.textContent = text;
-      el.hidden = false;
-    };
+    const at = supply.querySelector<HTMLElement>('[data-live-at]');
+    const live: Record<string, string> = { rd: 'xr/ruins', bonus: 'xr/mgrtn', dao: 'xr/snail' };
     async function refreshSupply() {
       try {
         const s = await loadSupply();
-        const at = `${t.readAt} ${time.format(s.readAt)}`;
-        const ruins = toXrt(s.modules['xr/ruins']);
-        show('rd', `${t.claimed} ${num.format(RD_TOTAL - ruins)} · ${t.waiting} ${num.format(ruins)} · ${at}`);
-        show('bonus', `${t.unpaid} ${num.format(toXrt(s.modules['xr/mgrtn']))} · ${at}`);
-        show('dao', `${t.onAccount} ${num.format(toXrt(s.modules['xr/snail']))} · ${at}`);
+        for (const [row, account] of Object.entries(live)) {
+          const el = supply!.querySelector<HTMLElement>(`[data-live="${row}"]`);
+          if (!el) continue;
+          el.textContent = num.format(toXrt(s.modules[account]));
+          el.classList.add('tk-live-num');
+        }
+        if (at) {
+          at.textContent = `${at.dataset.liveAt} ${time.format(s.readAt)}`;
+          at.hidden = false;
+        }
       } catch (e) {
-        /* node unreachable: the rows keep their fixed allocation, live lines keep their last reading or stay hidden */
+        /* node unreachable: the rows keep the fixed allocation or their last reading */
       }
     }
     refreshSupply();
@@ -515,11 +511,13 @@ const coingeckoUrl = 'https://www.coingecko.com/en/coins/robonomics-network';
     background: var(--color-gray);
     color: var(--color-dark);
   }
-  .tk-row-live {
-    margin-top: 0.25rem;
-    font-size: 0.875rem;
-    font-weight: 500;
+  .tk-live-num {
     color: var(--color-blue);
+  }
+  .tk-live-at {
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--color-gray);
   }
   .tk-note {
     font-size: 0.875rem;
