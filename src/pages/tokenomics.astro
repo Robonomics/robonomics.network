@@ -14,15 +14,15 @@ const groups = [
     title: await $tr('Holders'),
     share: 62.7,
     items: [
-      { label: await $tr('XRT from the R&D stage (Ethereum and Kusama)'), amount: '2,700,000', share: 52.9, note: await $tr('Released to holders on migration'), color: '#2949d1' },
-      { label: await $tr('Migration bonus'), amount: '500,000', share: 9.8, note: await $tr('Paid as the +20% bonus on migration'), color: '#9aa8e8' },
+      { live: 'rd', label: await $tr('XRT from the R&D stage (Ethereum and Kusama)'), amount: '2,700,000', share: 52.9, note: await $tr('Released to holders on migration'), color: '#2949d1' },
+      { live: 'bonus', label: await $tr('Migration bonus'), amount: '500,000', share: 9.8, note: await $tr('Paid as the +20% bonus on migration'), color: '#9aa8e8' },
     ],
   },
   {
     title: await $tr('Vesting'),
     share: 29.4,
     items: [
-      { label: await $tr('Core team DAO'), amount: '1,000,000', share: 19.6, note: await $tr('180-day cliff, then linear over 3 years'), color: '#212121' },
+      { live: 'dao', label: await $tr('Core team DAO'), amount: '1,000,000', share: 19.6, note: await $tr('180-day cliff, then linear over 3 years'), color: '#212121' },
       { label: await $tr('Network operations and grants'), amount: '500,000', share: 9.8, note: await $tr('90-day cliff, then linear over 3 years'), color: '#a8adbe' },
     ],
   },
@@ -191,17 +191,17 @@ const coingeckoUrl = 'https://www.coingecko.com/en/coins/robonomics-network';
         </figcaption>
       </figure>
 
-      <div class="tk-legend">
+      <div class="tk-legend" data-supply>
         {groups.map((g) => (
           <div class="tk-group">
-            <div class="tk-group-head"><span>{g.title}</span><span>{g.share}%</span></div>
+            <div class="tk-group-head"><span>{g.title}</span><span><span data-group-share>{g.share}</span>%</span></div>
             {g.items.map((it) => (
               <div class="tk-row">
                 <i class="tk-dot" style={`background:${it.color}`}></i>
                 <div class="tk-row-body">
                   <div class="tk-row-top">
                     <span class="tk-row-label">{it.label}</span>
-                    <span class="tk-row-num">{it.amount} · {it.share}%</span>
+                    <span class="tk-row-num"><span data-live={it.live}>{it.amount}</span> · <span data-share={it.share}>{it.share}</span>%</span>
                   </div>
                   <div class="tk-row-note">{it.note}</div>
                 </div>
@@ -209,6 +209,7 @@ const coingeckoUrl = 'https://www.coingecko.com/en/coins/robonomics-network';
             ))}
           </div>
         ))}
+        <p class="tk-live-at" data-live-at={await $tr('R&D stage, migration bonus and Core team DAO: live from the network at')} hidden></p>
       </div>
     </div>
     <p class="tk-note">{$tr('Production XRT that is not claimed within 12 months of the migration opening is burned. The Kusama treasury has already been burned, and the developer DAO balances were not migrated.')}</p>
@@ -280,6 +281,51 @@ const coingeckoUrl = 'https://www.coingecko.com/en/coins/robonomics-network';
 </Layout>
 
 <script>
+  import { loadSupply, toXrt } from '../components/tokenomics/xrtSupply';
+
+  const supply = document.querySelector<HTMLElement>('[data-supply]');
+  if (supply) {
+    // Same digit grouping as the fixed amounts on the page.
+    const num = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+    const time = new Intl.DateTimeFormat(document.documentElement.lang || 'en', { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' });
+    const pct = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const CAP = 5_100_000;
+    const at = supply.querySelector<HTMLElement>('[data-live-at]');
+    const live: Record<string, string> = { rd: 'xr/ruins', bonus: 'xr/mgrtn', dao: 'xr/snail' };
+    async function refreshSupply() {
+      try {
+        const s = await loadSupply();
+        for (const [row, account] of Object.entries(live)) {
+          const el = supply!.querySelector<HTMLElement>(`[data-live="${row}"]`);
+          if (!el) continue;
+          const amount = toXrt(s.modules[account]);
+          el.textContent = num.format(amount);
+          el.classList.add('tk-live-num');
+          const share = el.closest('.tk-row')?.querySelector<HTMLElement>('[data-share]');
+          if (share) share.dataset.share = (Math.round((amount / CAP) * 1000) / 10).toString();
+        }
+        // Group totals follow the rows; the ring keeps the allocated shares.
+        supply!.querySelectorAll<HTMLElement>('.tk-group').forEach((g) => {
+          let total = 0;
+          g.querySelectorAll<HTMLElement>('[data-share]').forEach((el) => {
+            el.textContent = pct.format(Number(el.dataset.share));
+            total += Number(el.dataset.share);
+          });
+          const head = g.querySelector<HTMLElement>('[data-group-share]');
+          if (head) head.textContent = pct.format(total);
+        });
+        if (at) {
+          at.textContent = `${at.dataset.liveAt} ${time.format(s.readAt)}`;
+          at.hidden = false;
+        }
+      } catch (e) {
+        /* node unreachable: the rows keep the fixed allocation or their last reading */
+      }
+    }
+    refreshSupply();
+    setInterval(refreshSupply, 60_000);
+  }
+
   document.querySelectorAll<HTMLButtonElement>('.tk-copy').forEach((btn) => {
     btn.addEventListener('click', async () => {
       try {
@@ -479,6 +525,14 @@ const coingeckoUrl = 'https://www.coingecko.com/en/coins/robonomics-network';
     border: 1px solid var(--color-gray-dark);
     background: var(--color-gray);
     color: var(--color-dark);
+  }
+  .tk-live-num {
+    color: var(--color-blue);
+  }
+  .tk-live-at {
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--color-gray);
   }
   .tk-note {
     font-size: 0.875rem;

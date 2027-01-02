@@ -1049,5 +1049,8 @@
 	"You_pay": "Заплатить",
 	"You_get": "Получите",
 	"One_purchase_that_moves_every_pool_to_the_same_price__Pool_fees_are_included__network_fees_are_not__XRT_pools_on_Polkadot_are_not_counted_yet_": "Одна покупка, которая доводит все пулы до одной цены. Комиссия пулов учтена, комиссия сети — нет. Пулы XRT в Polkadot пока не учтены.",
-	"All_XRT_pools": "Все пулы XRT"
+	"All_XRT_pools": "Все пулы XRT",
+	"Claimed": "Выдано",
+	"waiting": "ждёт",
+	"R_D_stage__migration_bonus_and_Core_team_DAO__live_from_the_network_at": "Стадия R&D, бонус миграции и DAO основной команды: из сети в"
 }
